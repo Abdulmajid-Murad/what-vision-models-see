@@ -2,7 +2,7 @@
 
     python -m vfm.layers.figures [NAME ...] [--narrow]
 
-All figures are drawn on the clip of the first post (``vfm.layers.render.POST_CLIP``).
+All figures are drawn on the clip ``vfm.layers.render.CLIP`` (``defence`` unless LAYERS_CLIP says otherwise).
 
 Each figure is rendered twice, as in vfm.features.figures: a wide layout with a row per
 model and seven tiles to a row, the input first, and a narrow one for phones

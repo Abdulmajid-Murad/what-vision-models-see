@@ -13,7 +13,7 @@ Every probe is linear and every feature is standardized per channel with the
 statistics of the training tokens, so the scale of a block plays no role.
 
 semantic   multinomial logistic regression on ADE20K token labels (150 classes),
-           L2-regularized and solved to convergence with L-BFGS. Score: mIoU over
+           L2-regularized, 200 iterations of L-BFGS. Score: mIoU over
            the classes with at least 30 validation tokens, on token labels.
 depth      ridge regression to the mean log depth of a token on NYU Depth v2.
            Score: RMSE in meters and the share of tokens within 25%.

@@ -50,8 +50,8 @@ on the two unrelated scenes this was tried on, scores within 0.2 of zero
 meant nothing. The post reports the noise score instead.
 
 Tokens with more than three times the median norm are left out of every
-statistic, as in vfm.features.pca. Results go to ``position.json`` in the working
-directory.
+statistic, as in vfm.features.pca. Results go to ``position.json`` in the lab
+folder.
 """
 
 from __future__ import annotations

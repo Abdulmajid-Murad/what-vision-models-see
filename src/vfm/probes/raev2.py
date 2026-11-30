@@ -141,6 +141,7 @@ def main() -> None:
             print(f"{name:30s} mIoU {scores['miou']:.3f}  depth {scores['depth_rmse']:.3f} m  detail {scores['detail_r2']:.3f}  "
                   f"color {scores['colour_r2']:.3f}  linear PSNR {scores['linear_psnr']:.2f} dB  "
                   f"(l2 {scores['semantic_l2']:g}, {(time.time() - started) / 60:.1f} min)", flush=True)
+        (PROBES / "check").mkdir(parents=True, exist_ok=True)
         (PROBES / "check" / "dinov3.raev2.json").write_text(json.dumps({"encoder": KEY, "eps": EPS, "recipes": rows}, indent=1) + "\n")
     finally:
         for path in folder.glob("*.npy"):

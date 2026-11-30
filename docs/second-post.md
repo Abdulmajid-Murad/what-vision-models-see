@@ -2,7 +2,7 @@
 
 [The post](https://amurad.com/blog/vision-foundation-models-layer-by-layer/) looks at the patch tokens
 after every transformer layer of twenty encoders (`vfm.layers.tap.POST_KEYS`: those of the first post
-without the diffusion U-Net, each in one reading: the V-JEPA models frame by frame, MiMo-V2.5 and
+without the diffusion U-Net, each in one variant: the V-JEPA models frame by frame, MiMo-V2.5 and
 Inkling 2 Small before their patch mergers, plus the vision tower of Hy4). It has three kinds of evidence,
 each with its own modules. The post says "layer" for one transformer block; the code says "block".
 
@@ -33,7 +33,7 @@ python -m vfm.eomt.discard coco             # per object: matched query and outp
 python -m vfm.layers.charts                 # every chart panel as SVG (--preview DIR: a page with all of them)
 python -m vfm.layers.figures                # the videos, in a wide and a narrow layout
 python -m vfm.eomt.figures charts           # the two panels of what the last block loses
-python -m vfm.eomt.figures pick             # candidate COCO objects for the video (CC BY and no-known-copyright images only)
+python -m vfm.eomt.figures pick             # candidate COCO objects for the video (CC BY, no known copyright, US government work)
 python -m vfm.eomt.figures video 118367:5211773 146489:5331815 249643:5393723 143998:2573516 \
     567197:6184284 132116:3964773 452084:7440021 --device cpu   # the objects video of the post
 
@@ -47,9 +47,10 @@ python -m vfm.eomt.figures facts            # the numbers of the EoMT section
 ```
 
 The videos use the first post's PCA of DINOv3 on the clip as their color reference
-(`features/<clip>/64x36/dinov3.pca.npz`), so run the first post's `extract` and `pca` for DINOv3 first.
-`LAYERS_CLIP` selects another clip for every script; add its query patch to `QUERIES` in
-`vfm.layers.render`.
+(`features/<clip>/64x36/dinov3.pca.npz`) and its query patch (`queries.json`, on frame 0): run the first
+post's steps 1 to 4 for DINOv3 first. The scripts use the clip name `defence`; some read `LAYERS_CLIP`
+instead, but the charts and `writes_norm` do not, so prepare your own video under that name. `QUERIES` in
+`vfm.layers.render` names the query of each clip.
 
 ## The taps
 
@@ -124,8 +125,8 @@ tokens that move by more than 5% of the spread.
   chosen greedily. A concatenation of more than 6,000 channels (four blocks of Hy4) gets the semantic and
   depth probes only; its pixel and position readouts are NaN in the results.
 
-The probe fit peaks near 6 GB of GPU memory. Hy4 is banked one image at a time and its blocks are moved to
-main memory as they run (`Tapped.offload`).
+The probe fit peaks near 6 GB of GPU memory. Hy4 is banked one image at a time, and for the
+correspondence pairs its blocks wait in main memory (`Tapped.offload`). Its bank takes about 77 GB.
 
 ## EoMT
 
@@ -146,5 +147,5 @@ panoptic quality, and per-pixel counts of what each read-out gets right and the 
 first 20 images reproduce `vfm.eomt.layers coco` exactly.
 
 `vfm.eomt.figures credits IMAGE:SEGMENT ...` prints the credits of the COCO photos in the objects video;
-`pick` offers only images under CC BY or with no known copyright. Check each photo's Flickr page before
-using it: the license field in COCO can be out of date.
+`pick` offers only images under CC BY, with no known copyright or by the US government. Check each photo's
+Flickr page before using it: the license field in COCO can be out of date.

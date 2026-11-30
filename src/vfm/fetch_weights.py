@@ -10,9 +10,9 @@ else has to be downloaded:
     Inkling 2 Small vision transformer  422 tensors   0.66 GB   one shard
     Hy4 vision transformer              649 tensors   2.46 GB   four shards
 
-Four more are published as plain files outside the Hugging Face Hub: V-JEPA 2
-and V-JEPA 2.1 on Meta's file server, Franca as a GitHub release and DUNE on
-NAVER's.
+Four more are plain checkpoint files: V-JEPA 2 from Meta's original checkpoint
+in its Hub repository, V-JEPA 2.1 from Meta's file server, Franca from a GitHub
+release and DUNE from NAVER's file server.
 
 Usage:
     python -m vfm.fetch_weights mimo

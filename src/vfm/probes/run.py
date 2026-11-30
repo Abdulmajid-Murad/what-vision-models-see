@@ -22,7 +22,7 @@ from vfm.layers import tap as layers
 from vfm.common import PROBES
 
 
-MIN_FREE_GB = 70  # the largest bank (32 blocks, 1,280 channels) is about 52 GB
+MIN_FREE_GB = 80  # a ViT-L bank is about 30 GB; the largest, Hy4's (40 blocks, 1,536 channels), about 77 GB
 
 
 def main() -> None:

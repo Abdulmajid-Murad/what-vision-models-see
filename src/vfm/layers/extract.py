@@ -126,7 +126,7 @@ def apply_norm(x: torch.Tensor, norm: dict) -> torch.Tensor:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("clip")
-    parser.add_argument("models", nargs="*", help="encoder keys (default: all with a block stack)")
+    parser.add_argument("models", nargs="*", help="encoder keys (default: the twenty of the post, POST_KEYS)")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     for key in args.models or layers.POST_KEYS:

@@ -12,18 +12,24 @@ Code behind two blog posts:
 
 The encoders: DINOv2, DINOv3, Franca, LingBot-Vision, MAE, V-JEPA 2, V-JEPA 2.1, CLIP, SigLIP 2, AIMv2,
 PE-Core, PE-Spatial, TIPSv2, DeiT III, SAM 3, CleanDIFT, C-RADIOv4, DUNE, and the vision towers of
-MiMo-V2.5, Inkling 2 Small and Hy4. All are ViT-L size or close to it, and every one is run so that it
-gives the same 64×36 grid of patch tokens.
+MiMo-V2.5, Inkling 2 Small and Hy4. Most are ViT-L size (DUNE is a ViT-B, Hy4's tower a ViT-g), and every
+one is run so that it gives the same 64×36 grid of patch tokens. Each post has twenty of them: CleanDIFT is
+only in the first, Hy4 only in the second.
 
 ## What you need
 
-- An NVIDIA GPU. Everything ran on one RTX 2070 SUPER with 8 GB, one model at a time. The largest
-  encoder (Hy4, a ViT-g) needs the memory-saving options described in [docs/encoders.md](docs/encoders.md).
-- Python 3.12, `ffmpeg` on the path, and disk: about 40 GB for weights, 1 GB of features per clip for
-  the first post, and up to 70 GB while the second post's every-layer stream of a clip is on disk (token
-  banks for the probes take another 30 to 50 GB per encoder, deleted after each fit).
-- A Hugging Face account that has accepted the licenses of the gated models (DINOv3, SAM 3), logged in
-  with `hf auth login`.
+- An NVIDIA GPU with a driver for CUDA 13 (the 580 series or later). Everything ran on one RTX 2070 SUPER
+  with 8 GB and 16 GB of RAM, one model at a time. The code fits the largest encoder (Hy4, a ViT-g) on
+  that card by itself ([docs/encoders.md](docs/encoders.md)).
+- Python 3.12, `ffmpeg` and `ffprobe` (with libx264), `git`, `curl`, `unzip` and `tar`.
+- Disk:
+  - about 55 GB for weights (35 GB in the Hugging Face cache, 19 GB written by `fetch_weights`);
+  - 27 GB of features for one clip with every encoder (0.6 GB per ViT-L);
+  - the probe datasets, about 6 GB as downloaded and 9 GB more once prepared;
+  - up to 70 GB while the second post's every-layer stream of a clip is on disk;
+  - the probes' token banks, 30 GB for a ViT-L and 77 GB for Hy4, deleted after each fit.
+- A Hugging Face account that has accepted the licenses of the two gated models (DINOv3, SAM 3), logged in
+  with `hf auth login`. The other repositories are open.
 
 No results are included: the figures and numbers come from running the code.
 
@@ -38,11 +44,13 @@ python -m vfm.fetch_weights mimo inkling2 hy4 vjepa2 vjepa21 franca dune
 ```
 
 `requirements.lock` is the environment the posts ran in (PyTorch 2.15 with CUDA 13.2, transformers 5.22.2,
-timm 1.0.31, diffusers 0.43.0). Use the PyTorch index of your CUDA version. Hub weights download on first
-use.
+timm 1.0.31, diffusers 0.43.0). For an older CUDA, install `torch==2.15.0` and `torchvision==0.29.2` from
+the PyTorch index of your version, then the lock without its `torch`, `torchvision`, `triton`, `nvidia-*`
+and `cuda-*` lines (not tested).
 
-Weights, cloned code, clips, features and datasets go to `lab/` in the checkout (set `VFM_LAB` to put them
-elsewhere). Figures go to `out/<post>/` (`VFM_OUT`).
+Weights from the Hugging Face Hub download on first use into the Hugging Face cache (`HF_HOME`). The
+weights `fetch_weights` writes, the cloned code, clips, features and datasets go to `lab/` in the checkout
+(set `VFM_LAB` to put them elsewhere). Figures go to `out/<post>/` (`VFM_OUT`).
 
 ## Quick start
 
@@ -65,8 +73,10 @@ layer taps of an encoder reproduce its output and that its weights are trained.
 - [docs/encoders.md](docs/encoders.md): how each encoder is loaded, the ports of the three language-model
   vision towers, and how to add an encoder.
 
-The clip of the posts is my own video and is not distributed. Every script takes the clip's name, and the
-second post's scripts read it from `LAYERS_CLIP`, so any video can stand in for it.
+The clip of the posts is my own video and is not distributed. The code calls it `defence`, and the
+scripts that draw the posts' figures, charts and tables use that name. To run the whole pipeline on your
+own video, prepare it under that name and choose your own query point
+([docs/first-post.md](docs/first-post.md), steps 1 and 4).
 
 ## Layout
 

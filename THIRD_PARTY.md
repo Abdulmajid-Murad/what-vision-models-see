@@ -49,7 +49,7 @@ column is a pointer, not advice: read each license before using the weights for 
 | PE-Spatial ViT-L/14 | `timm/vit_pe_spatial_large_patch14_448.fb` | Apache-2.0 |
 | TIPSv2 ViT-L/14 | `google/tipsv2-l14` | Apache-2.0 |
 | DeiT III ViT-L/16 | `timm/deit3_large_patch16_384.fb_in22k_ft_in1k` | Apache-2.0 |
-| SAM 3 image encoder | `facebook/sam3` (gated; only the `detector_model.vision_encoder.*` tensors) | SAM License |
+| SAM 3 image encoder | `facebook/sam3` (gated; the whole checkpoint is downloaded, only the `detector_model.vision_encoder.*` tensors are loaded) | SAM License |
 | C-RADIOv4 So400m/16 | `nvidia/C-RADIOv4-SO400M` (runs NVIDIA's model code from the Hub repository) | NVIDIA Open Model License |
 | DUNE ViT-B/14 | `fetch_weights dune` (NAVER's file server) | non-commercial |
 | V-JEPA 2 ViT-L/16 | `fetch_weights vjepa2` (5 GB checkpoint from Meta's repository on the Hub) | MIT |

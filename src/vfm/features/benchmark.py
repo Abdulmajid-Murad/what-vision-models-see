@@ -5,7 +5,7 @@
 Run this with nothing else on the GPU. Each model is loaded alone, warmed up,
 and timed over repeated forward passes on the same frame, with the GPU
 synchronised around each pass. Reading and resizing the frame are not counted.
-Results go to ``benchmark.json`` in the working directory.
+Results go to ``benchmark.json`` in the lab folder.
 """
 
 from __future__ import annotations

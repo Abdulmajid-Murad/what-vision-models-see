@@ -1,10 +1,11 @@
 # Encoders
 
-Every encoder is an `Encoder` record in `src/vfm/encoders.py` with a builder. A builder returns a function
-that takes a batch of RGB frames in [0, 1], already resized to the model's input size, and returns a
-float32 grid of patch tokens `(B, H, W, C)`; class, register and summary tokens are dropped, and the
-model's own final normalization is applied where it has one. `vfm.layers.tap` adds the stream after every
-block. Where the weights come from and their licenses: [THIRD_PARTY.md](../THIRD_PARTY.md).
+Every encoder is an `Encoder` record in `src/vfm/encoders.py` with a builder. A builder returns
+`(run, model)`: `run` takes a batch of RGB frames in [0, 1], already resized to the model's input size, and
+returns a float32 grid of patch tokens `(B, H, W, C)`, with class, register and summary tokens dropped and
+the model's own final normalization applied where it has one; `model` is the `torch.nn.Module`, which
+`vfm.layers.tap` hooks to get the stream after every block. Where the weights come from and their
+licenses: [THIRD_PARTY.md](../THIRD_PARTY.md).
 
 Most encoders are a plain `from_pretrained` from transformers or timm. Notes on the others:
 
@@ -21,13 +22,14 @@ Most encoders are a plain `from_pretrained` from transformers or timm. Notes on 
 - **SigLIP 2.** The posts use the NaFlex variant, which takes any aspect ratio. Its paper says of that
   variant's last stage of training: "we do not apply self-distillation and masked prediction".
   `siglip2-512` is the fixed-resolution model of the same size (`google/siglip2-so400m-patch16-512`),
-  which keeps all losses to the end. It is in no figure; it shows that the grain of the NaFlex tile is not
-  the variant's: at the same 1024x576, with its 32x32 grid of positions interpolated, it scores 0.43
-  between neighboring tokens against 0.35.
+  which keeps all losses to the end. It is in no figure; it shows that the fixed-resolution model is grainy
+  too: at the same 1024x576, with its 32x32 grid of positions interpolated, neighboring tokens have a
+  cosine similarity of 0.43, against 0.35 for the NaFlex variant.
 - **V-JEPA 2.** Meta's checkpoint holds two encoders. Its own loader takes the EMA teacher
-  (`target_encoder`), and so does this code. The port in transformers (`facebook/vjepa2-vitl-fpc64-256`)
-  holds the student (`encoder`). With the student's weights loaded, the code here and the port agree, and
-  the two sets of weights give equally grainy tokens.
+  (`target_encoder`), and so does this code. The Hub repository `facebook/vjepa2-vitl-fpc64-256` holds
+  both Meta's original checkpoint (`original/model.pth`, which this code reads) and the port in
+  transformers, whose weights are the student (`encoder`). With the student's weights loaded, the code
+  here and the port agree, and the two sets of weights give equally grainy tokens.
 - **SAM 3.** Only the image encoder is loaded: a windowed ViT and its neck. The model normally squashes
   every image to 1008x1008. Here it sees 896x504, and its four global-attention layers get rotary positions
   for that grid at the spacing they have natively. At 1008x1008 it gives the same share of high-norm tokens
@@ -54,7 +56,9 @@ Most encoders are a plain `from_pretrained` from transformers or timm. Notes on 
   32x32 pixels, and `hy4-patches` the 1536-wide token per 16-pixel patch after that norm; the second post
   uses `hy4-patches`. Under float16 autocast its last block, where one direction holds 99% of the variance,
   differs by 2.5% of the centered stream, so it runs in float32. On an 8 GB GPU the probes bank it one image
-  at a time and move each block's tokens to main memory as it runs (`Tapped.offload`).
+  at a time (for the correspondence pairs with each block's tokens waiting in main memory,
+  `Tapped.offload`), and its stream after every block fits only because `vfm.common` lets PyTorch's
+  allocator grow its segments (`expandable_segments`) instead of fragmenting them. Nothing needs setting.
 - **Inkling 2 Small.** Thinking Machines says only that the encoder is "based on Perception Encoder". Its
   weights say which one: layer by layer, its weight matrices have a mean cosine similarity of 0.979 with
   those of PE-Lang L/14 (`timm/vit_pe_lang_large_patch14_448.fb`), 0.961 with PE-Core L/14 and 0.795 with
@@ -67,15 +71,17 @@ Most encoders are a plain `from_pretrained` from transformers or timm. Notes on 
 ## Adding an encoder
 
 1. A builder and an `Encoder(...)` entry in `vfm/encoders.py`, and a label in `SHORT_NAMES` of `vfm/render.py`.
-2. Check that the weights are trained: `python -m vfm.layers.tap KEY` counts the normalization layers still
+2. An entry in `_SPEC` of `vfm/layers/tap.py`: where its blocks are, how many prefix tokens, its final norm.
+3. Check that the weights are trained: `python -m vfm.layers.tap KEY` counts the normalization layers still
    at weight 1 and bias 0. A clean load report proves nothing, since a checkpoint of random weights loads
    without a warning when its keys match.
-3. First post: `vfm.features.extract`, `pca`, `similarity`, `position --noise`, `benchmark`, a tile in
+4. First post: `vfm.features.extract`, `pca`, `similarity`, `position --noise`, `benchmark`, a tile in
    `vfm.features.figures`, then `vfm.features.table`. The overview figure is a 6x4 wall of tiles, so a new
    encoder means rethinking that layout.
-4. Second post: an entry in `_SPEC` of `vfm/layers/tap.py` (where its blocks are, how many prefix tokens,
-   its final norm), then the pipeline of [second-post.md](second-post.md) for that key, and a place in
-   `PANELS` of `vfm/charts.py` for its color.
-5. A training diagram: a card in `diagrams/cards/` and its name in `diagrams/cards/index.mjs`. A card
+5. Second post: the key in `POST_KEYS` of `vfm/layers/tap.py` (the default of every second-post script), a
+   name in `NAMES` and a place in `PANELS` of `vfm/charts.py` for its color (a panel holds six), a place in
+   the model lists of `vfm/layers/figures.py`, then the pipeline of [second-post.md](second-post.md) for
+   that key.
+6. A training diagram: a card in `diagrams/cards/` and its name in `diagrams/cards/index.mjs`. A card
    describes the exact checkpoint, so read its paper for which tokens each loss lands on and whether the
    released weights are a distilled student.

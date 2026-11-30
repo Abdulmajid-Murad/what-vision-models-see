@@ -7,7 +7,8 @@ cosine similarity to one chosen patch, and how much of a token's position a line
 ## Pipeline
 
 ```bash
-# 1. Cut a clip into 1920x1080 frames (the post: 135 frames from 0:16.5 of its source video).
+# 1. Cut a clip into 1920x1080 frames (the post: 135 frames from 0:16.5 of its source video). The frames are
+#    scaled to 1920x1080 without keeping the aspect ratio: use a 16:9 source, or --crop.
 python -m vfm.features.prepare_clip defence path/to/video.mov --start 16.5 --frames 135
 
 # 2. Features: one .npy per model, float16, (frames, 36, 64, channels).
@@ -16,7 +17,8 @@ python -m vfm.features.extract defence                 # every encoder, or name 
 # 3. One PCA per model over the whole clip, plus summary statistics (*.pca.json).
 python -m vfm.features.pca defence
 
-# 4. Similarity to one patch, given as fractions of width and height.
+# 4. Similarity to one patch, given as fractions of width and height (a point on the face of the post's
+#    clip: on your own clip pick a point on frame 0 and keep the name `face`, which the figures look up).
 python -m vfm.features.similarity defence face --frame 0 --x 0.469 --y 0.403
 
 # 5. How well a token's position is read from its feature: fitted on the clip, scored on noise frames.
@@ -35,12 +37,13 @@ python -m vfm.features.table
 
 On an RTX 2070 SUPER, extraction takes under a minute per ViT-L and clip. MiMo-V2.5 and Inkling 2 Small
 take about three seconds per frame, because they run in float32 on four times as many patches. The
-features of one clip take about 27 GB, 3 GB of it Inkling 2's 4608-dimensional tokens; the PCA keeps what
-the videos need, so the raw features can be deleted afterwards.
+features of one clip take about 27 GB with every encoder (0.6 GB per ViT-L), 3 GB of it Inkling 2's
+4608-dimensional tokens; the PCA keeps what the videos need, so the raw features can be deleted after
+step 5.
 
-`vfm.features.figures` lists the post's figures with the clip they are drawn from (`defence`); to draw them
-from your own clip, run steps 1 to 4 on it and change the clip name there. `prepare_clip` also takes
-`--fps` and `--crop W:H:X:Y`, for resampling a source or zooming into a 4K one.
+The figures, the position readout, the benchmark and the tables use the clip name `defence`, the clip of the
+post. To run them on your own video, prepare it under that name. `prepare_clip` also takes `--fps` and
+`--crop W:H:X:Y`, for resampling a source or zooming into a 4K one.
 
 ## Choices that affect what you see
 
