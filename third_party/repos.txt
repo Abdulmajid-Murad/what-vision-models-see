@@ -1,0 +1,6 @@
+# Official code that the encoders import, cloned into $VFM_LAB/repos/<name> at the commit the posts used.
+# name            url                                           commit
+vjepa2            https://github.com/facebookresearch/vjepa2   204698b45b3712590f06245fbfba32d3be539812
+franca            https://github.com/valeoai/Franca            d4fd1839dcbe707d0926d90de45be02cbf8d7efd
+lingbot-vision    https://github.com/robbyant/lingbot-vision   151e46321bae4399f8568829f190c7bdec216b49
+dune              https://github.com/naver/dune                1e1a111c287b674b7af546e7b74db42255e9bcfa

@@ -1,0 +1,9 @@
+# Weights, datasets, features and renders (VFM_LAB) and the figures (VFM_OUT)
+/lab/
+/out/
+__pycache__/
+*.egg-info/
+build/
+node_modules/
+package-lock.json
+.venv/

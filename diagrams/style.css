@@ -1,0 +1,308 @@
+/* The training diagrams of "What do vision foundation models see?".
+   They are drawn by diagrams/build.mjs and placed in the post as inline
+   SVG, so they use the fonts of the blog. The same rules are also copied into
+   each SVG file, which is why the colours are written out here and not taken
+   from the blog's CSS variables. */
+
+.dg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+}
+
+.dg-card {
+  fill: #141c19;
+}
+
+.dg-rule {
+  stroke: #2a372f;
+  stroke-width: 1;
+}
+
+/* Text */
+.dg-t {
+  fill: #b2bcb3;
+  font-size: 10.5px;
+  font-weight: 450;
+}
+
+.dg-t--title {
+  fill: #f1f0e8;
+  font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  font-size: 22px;
+  font-weight: 440;
+  letter-spacing: -0.02em;
+}
+
+.dg-t--tag,
+.dg-t--edge,
+.dg-t--step,
+.dg-t--sub {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.dg-t--tag {
+  fill: #92a195;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dg-t--edge {
+  font-size: 8.6px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dg-t--step {
+  fill: #141c19;
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.dg-t--label {
+  fill: #f1f0e8;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.dg-t--sub {
+  font-size: 9.2px;
+}
+
+.dg-t--fact {
+  font-size: 10.5px;
+}
+
+.dg-t--quote {
+  fill: #f1f0e8;
+  font-family: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  font-size: 10.5px;
+  font-style: italic;
+}
+
+.dg-t--loss {
+  fill: #ffc4a8;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.dg-t.dg-tone-bright {
+  fill: #f1f0e8;
+}
+
+.dg-t.dg-tone-trained {
+  fill: #c2d5af;
+}
+
+.dg-t.dg-tone-ema {
+  fill: #a5d4ea;
+}
+
+.dg-t.dg-tone-frozen {
+  fill: #9aa69c;
+}
+
+.dg-t.dg-tone-kept {
+  fill: #f1f0e8;
+}
+
+.dg-t.dg-tone-loss {
+  fill: #f3a583;
+}
+
+.dg-step {
+  fill: #c2d5af;
+}
+
+/* Pictures of the input */
+.dg-cell {
+  fill: #cdd4c6;
+}
+
+.dg-cell--pixels {
+  fill: #cdd4c6;
+}
+
+.dg-cell--mask {
+  fill: none;
+  stroke: #7c8a80;
+  stroke-width: 0.8;
+}
+
+.dg-cell--gone {
+  fill: rgb(205 212 198 / 9%);
+}
+
+.dg-cell--noise {
+  fill: #53615a;
+}
+
+.dg-speck {
+  fill: #e6eadf;
+}
+
+.dg-hatch {
+  fill: none;
+  stroke: #9aa69c;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.dg-hatch--hit {
+  stroke: #f08e66;
+}
+
+.dg-caption {
+  fill: #1a2420;
+  stroke: #3b4a41;
+  stroke-width: 1;
+}
+
+.dg-chip {
+  fill: #1a2420;
+  stroke: #56655b;
+  stroke-width: 1;
+}
+
+/* Networks: the colour says how the weights are updated */
+.dg-net {
+  stroke-width: 1.3;
+}
+
+.dg-net--trained {
+  fill: rgb(194 213 175 / 13%);
+  stroke: #c2d5af;
+}
+
+.dg-net--ema {
+  fill: rgb(165 212 234 / 11%);
+  stroke: #a5d4ea;
+}
+
+.dg-net--frozen {
+  fill: rgb(146 161 149 / 9%);
+  stroke: #7d8b81;
+}
+
+.dg-net--kept {
+  stroke-width: 2.4;
+}
+
+.dg-net--quiet {
+  stroke-dasharray: 5 3;
+}
+
+.dg-tagback {
+  fill: #141c19;
+}
+
+.dg-op {
+  fill: #1d2823;
+  stroke: #4a584f;
+  stroke-width: 1;
+}
+
+/* Tokens */
+.dg-tok {
+  fill: #cdd4c6;
+  stroke: none;
+}
+
+.dg-tok--mask {
+  fill: none;
+  stroke: #9aa69c;
+  stroke-width: 0.9;
+}
+
+.dg-tok--gone {
+  fill: none;
+  stroke: #56655b;
+  stroke-width: 0.9;
+  stroke-dasharray: 1.4 1.8;
+}
+
+.dg-tok--hit {
+  fill: #f08e66;
+}
+
+.dg-tok--mask.dg-tok--hit {
+  fill: rgb(240 142 102 / 22%);
+  stroke: #f08e66;
+}
+
+.dg-boundary {
+  fill: none;
+  stroke: #f1f0e8;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.dg-boundary--hit {
+  stroke: #f08e66;
+}
+
+.dg-nest {
+  fill: #cdd4c6;
+}
+
+/* Losses */
+.dg-loss {
+  fill: rgb(240 142 102 / 15%);
+  stroke: #f08e66;
+  stroke-width: 1.2;
+}
+
+/* Connections */
+.dg-e {
+  fill: none;
+  stroke: #aeb8ad;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dg-e--target {
+  stroke-dasharray: 4 3;
+}
+
+.dg-e--ema {
+  stroke: #a5d4ea;
+  stroke-dasharray: 0.1 3.4;
+  stroke-width: 1.7;
+}
+
+.dg-e--init {
+  stroke: #8b988e;
+  stroke-dasharray: 0.1 3.4;
+  stroke-width: 1.7;
+}
+
+.dg-e--loss {
+  stroke: #f08e66;
+}
+
+.dg-e--aim {
+  stroke: #f08e66;
+  stroke-dasharray: 4 3;
+}
+
+.dg-head {
+  fill: #aeb8ad;
+  stroke: none;
+}
+
+.dg-head--ema {
+  fill: #a5d4ea;
+}
+
+.dg-head--init {
+  fill: #8b988e;
+}
+
+.dg-head--loss,
+.dg-head--aim {
+  fill: #f08e66;
+}

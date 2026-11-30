@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "what-vision-models-see"
+version = "1.0.0"
+description = "Code behind two blog posts on what vision foundation models encode, at their output and after every layer."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Abdulmajid Murad" }]
+requires-python = ">=3.12"
+# Versions the posts used are in requirements.lock; these are lower bounds.
+dependencies = [
+    "torch>=2.15",
+    "torchvision>=0.29",
+    "transformers>=5.22,<5.23",
+    "timm>=1.0.31",
+    "diffusers>=0.43",
+    "accelerate>=1.15",
+    "huggingface_hub>=2.4",
+    "safetensors>=0.8",
+    "open_clip_torch>=4.2",
+    "einops>=0.8",
+    "sentencepiece>=0.2",
+    "protobuf>=7",
+    "omegaconf>=2.4",
+    "numpy>=2.5",
+    "scipy>=1.18",
+    "pillow>=13",
+    "opencv-python-headless>=5",
+    "matplotlib>=3.11",
+    "h5py>=3.16",
+]
+
+[project.urls]
+"First post" = "https://amurad.com/blog/what-vision-foundation-models-see/"
+"Second post" = "https://amurad.com/blog/vision-foundation-models-layer-by-layer/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vfm = ["assets/*"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["lab", "out"]
+
+[tool.ruff.lint]
+# Errors only: undefined names, unused imports, syntax. The code is not reformatted.
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Names bound in the enclosing function before the inner function runs and deleted after: not undefined.
+"src/vfm/features/extract.py" = ["F821"]
+"src/vfm/layers/project.py" = ["F821"]

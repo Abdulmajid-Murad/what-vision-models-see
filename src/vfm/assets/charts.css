@@ -1,0 +1,269 @@
+/* Charts drawn by scripts/vfm/charts.py for the blog. Like the training
+   diagrams they are placed in the page as inline SVG, one small panel per
+   file, so their text is set in the fonts of the site and keeps a readable
+   size at every width. The same rules are copied into each SVG file, which is
+   why the colors are written out here and not taken from the variables of
+   the site. */
+
+.ch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+}
+
+.ch-card {
+  fill: #141c19;
+}
+
+/* Text never takes the color of a series: the mark beside it does. */
+.ch-title {
+  fill: #f1f0e8;
+  font-size: 12.5px;
+  font-weight: 620;
+}
+
+.ch-note,
+.ch-legend {
+  fill: #b2bcb3;
+  font-size: 10.6px;
+  font-weight: 450;
+}
+
+.ch-tick,
+.ch-axis {
+  fill: #92a195;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-axis {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ch-value {
+  fill: #f1f0e8;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-grid {
+  stroke: #212c27;
+  stroke-width: 1;
+}
+
+.ch-base {
+  stroke: #3a4a41;
+  stroke-width: 1;
+}
+
+.ch-mark {
+  stroke: #5c6e63;
+  stroke-width: 1;
+}
+
+/* Series. Six hues in a fixed order, validated against the page color. */
+.ch-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+}
+
+.ch-dot {
+  stroke: #141c19;
+  stroke-width: 2;
+}
+
+.ch-open {
+  fill: #141c19;
+  stroke-width: 2;
+}
+
+.ch-key {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ch-s1 {
+  stroke: #3987e5;
+}
+.ch-s2 {
+  stroke: #d95926;
+}
+.ch-s3 {
+  stroke: #199e70;
+}
+.ch-s4 {
+  stroke: #c98500;
+}
+.ch-s5 {
+  stroke: #d55181;
+}
+.ch-s6 {
+  stroke: #0ca30c;
+}
+.ch-f1 {
+  fill: #3987e5;
+}
+.ch-f2 {
+  fill: #d95926;
+}
+.ch-f3 {
+  fill: #199e70;
+}
+.ch-f4 {
+  fill: #c98500;
+}
+.ch-f5 {
+  fill: #d55181;
+}
+.ch-f6 {
+  fill: #0ca30c;
+}
+.ch-f0 {
+  fill: #6f8177;
+}
+.ch-s0 {
+  stroke: #6f8177;
+}
+
+.ch-bar {
+  stroke: none;
+}
+
+/* Pointing at a series, or at its entry in the legend, sets the others back. */
+.ch-series {
+  transition: opacity 0.15s ease;
+  outline: none;
+}
+
+.ch:has(.ch-series:hover) .ch-series:not(:hover),
+.ch:has(.ch-series:focus-visible) .ch-series:not(:focus-visible) {
+  opacity: 0.18;
+}
+
+.ch-cross {
+  stroke: #92a195;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.ch-heat {
+  image-rendering: pixelated;
+}
+
+/* The figure: panels of one width, as many to a row as there is room for. */
+.blog-body .chart-figure {
+  position: relative;
+  width: 100cqw;
+  margin: 52px 0 52px calc((100% - 100cqw) / 2);
+}
+
+.blog-body .chart-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  justify-content: center;
+  align-items: start;
+  gap: 14px;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.blog-body .chart-figure[data-panels='1'] .chart-wall {
+  grid-template-columns: minmax(0, 620px);
+}
+
+.blog-body .chart-figure[data-panels='2'] .chart-wall {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 420px));
+}
+
+.blog-body .chart-figure[data-panels='3'] .chart-wall {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 400px));
+}
+
+.blog-body .chart-panel {
+  position: relative;
+  background: #141c19;
+  border: 1px solid #26332c;
+  border-radius: 6px;
+}
+
+.blog-body .chart-figure figcaption {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+/* The read-out that follows the pointer over a panel. */
+.chart-tip {
+  position: absolute;
+  z-index: 3;
+  min-width: 150px;
+  padding: 8px 10px;
+  background: #202c25;
+  border: 1px solid #324038;
+  border-radius: 5px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  color: #b2bcb3;
+  font:
+    450 11.5px/1.5 'Manrope Variable',
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-tip-head {
+  margin-bottom: 3px;
+  color: #92a195;
+  font:
+    500 10px/1.4 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chart-tip-row {
+  display: grid;
+  grid-template-columns: 14px auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-tip-key {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.chart-tip-row strong {
+  color: #f1f0e8;
+  font:
+    500 11.5px/1.5 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .blog-body .chart-figure {
+    margin-block: 40px;
+  }
+}

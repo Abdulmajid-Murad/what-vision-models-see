@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "What do vision foundation models see? Code for two blog posts on the features of vision encoders"
+type: software
+authors:
+  - family-names: Murad
+    given-names: Abdulmajid
+version: 1.0.0
+date-released: 2026-11-30
+license: Apache-2.0
+repository-code: "https://github.com/Abdulmajid-Murad/what-vision-models-see"
+url: "https://amurad.com/blog/what-vision-foundation-models-see/"
+references:
+  - type: blog
+    title: "What do vision foundation models see?"
+    authors:
+      - family-names: Murad
+        given-names: Abdulmajid
+    date-published: 2026-11-11
+    url: "https://amurad.com/blog/what-vision-foundation-models-see/"
+  - type: blog
+    title: "What do vision foundation models see before the last layer?"
+    authors:
+      - family-names: Murad
+        given-names: Abdulmajid
+    date-published: 2026-11-22
+    url: "https://amurad.com/blog/vision-foundation-models-layer-by-layer/"

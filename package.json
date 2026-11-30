@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Fonts for the preview page of the training diagrams (node diagrams/build.mjs --preview DIR). Drawing the diagrams needs nothing from npm.",
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0"
+  }
+}
