@@ -75,7 +75,7 @@ def main() -> None:
         "torch": torch.__version__,
         "grid": [GRID_W, GRID_H],
     }
-    for key in args.models or list(encoders.ENCODERS):
+    for key in args.models or encoders.OWN:
         results[key] = measure(key, frame, args.passes)
         r = results[key]
         print(f"[{key}] {r['ms_per_frame']} ms/frame, {r['frames_per_second']} frames/s, peak {r['peak_gpu_gb']} GB")

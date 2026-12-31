@@ -78,6 +78,18 @@ Most encoders are a plain `from_pretrained` from transformers or timm. Notes on 
 4. First post: `vfm.features.extract`, `pca`, `similarity`, `position --noise`, `benchmark`, a tile in
    `vfm.features.figures`, then `vfm.features.table`. The overview figure is a 6x4 wall of tiles, so a new
    encoder means rethinking that layout.
+
+Another package can add encoders without changing this one: name a function in the entry point group
+`vfm.encoders` that returns a list of `Encoder` records. Their `blocks` field takes the place of the entry in
+`_SPEC`, and once the package is installed every command here accepts their keys. The commands of the posts
+still run on the encoders of the posts when no key is given.
+[llm-vision-encoders](https://github.com/Abdulmajid-Murad/llm-vision-encoders), the code of a later post,
+adds 26 encoders this way:
+
+```toml
+[project.entry-points."vfm.encoders"]
+llmenc = "llmenc.registry:encoders"
+```
 5. Second post: the key in `POST_KEYS` of `vfm/layers/tap.py` (the default of every second-post script), a
    name in `NAMES` and a place in `PANELS` of `vfm/charts.py` for its color (a panel holds six), a place in
    the model lists of `vfm/layers/figures.py`, then the pipeline of [second-post.md](second-post.md) for

@@ -4,12 +4,17 @@ Every encoder takes a batch of RGB frames in [0, 1], already resized to its
 own input size, and returns a float32 grid of patch features (B, H, W, C).
 Class, register and summary tokens are dropped. Where a model has a final
 normalisation layer, the features are taken after it.
+
+Another installed package can add encoders: it names a function in the entry
+point group ``vfm.encoders`` that returns a list of ``Encoder`` records, and
+every command here then takes their keys (docs/encoders.md).
 """
 
 from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+from importlib.metadata import entry_points
 from typing import Callable
 
 import torch
@@ -83,6 +88,9 @@ class Encoder:
     # at that rate and the model sees it in one pass (see vfm.features.extract).
     sample_fps: float | None = None
     note: str = ""
+    # For vfm.layers.tap: (name of the block stack, prefix tokens or None to ask the model, name of the final
+    # normalization or None). The encoders of this package have theirs in vfm.layers.tap itself.
+    blocks: tuple[str, int | None, str | None] | None = None
 
 
 # --------------------------------------------------------------------------
@@ -711,6 +719,10 @@ ENCODERS: dict[str, Encoder] = {
         ),
     ]
 }
+OWN = list(ENCODERS)  # what the commands of the posts run on when no model is named
+
+for _plugin in entry_points(group="vfm.encoders"):
+    ENCODERS.update({e.key: e for e in _plugin.load()()})
 
 
 def load(key: str, device: str = "cuda"):

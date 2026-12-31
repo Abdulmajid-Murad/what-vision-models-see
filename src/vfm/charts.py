@@ -28,6 +28,7 @@ from PIL import Image
 from vfm.common import ASSETS
 
 WIDTH = 300
+SWARM_HEIGHT = 30.0  # at most, from the highest to the lowest dot of a row
 STYLESHEET = ASSETS / "charts.css"
 HUES = ["#6f8177", "#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c"]  # slot 0 is "no identity"
 
@@ -62,6 +63,7 @@ class Series:
     values: list[float]  # one per block
     output: float | None = None  # the value after the final norm, drawn to the right of the last block
     key: str = ""
+    at: list[int] | None = None  # where only some of the blocks were measured: which ones (from 0), the last one included
 
 
 @dataclass
@@ -139,7 +141,8 @@ def _legend(panel: Panel, entries: list[tuple[str, int]], top: float, columns: i
 
 def lines(title: str, series: list[Series], scale: Scale, description: str, y_label: str,
           x_label: str = "block ÷ depth", marks: dict[str, list[int]] | None = None, plot_height: float = 168,
-          show_output: bool = True, legend_rows: int = 0, unit: str = "block") -> str:
+          show_output: bool = True, legend_rows: int = 0, unit: str = "block",
+          ends: tuple[str, str] | None = None) -> str:
     """One value per block for a few models, against the block's place in the network.
 
     The x axis is the block number over the number of blocks, so models of
@@ -173,14 +176,17 @@ def lines(title: str, series: list[Series], scale: Scale, description: str, y_la
         panel.text(out_x, bottom + 14, "out", "ch-tick", "middle")
 
     for s in series:
-        depth = len(s.values)
-        points = [(x_of((i + 1) / depth), y_of(v)) for i, v in enumerate(s.values)]
+        at = s.at or list(range(len(s.values)))
+        depth = at[-1] + 1
+        points = [(x_of((i + 1) / depth), y_of(v)) for i, v in zip(at, s.values)]
         path = "M" + "L".join(f"{number(x, 1)},{number(y, 1)}" for x, y in points)
         last_x, last_y = points[-1]
-        data = ",".join(number(v, 4) for v in s.values)
+        # on hover, a block that was not measured shows the nearest one that was
+        data = ",".join(number(s.values[min(range(len(at)), key=lambda j: abs(at[j] - i))], 4) for i in range(depth))
         output = "" if s.output is None else f' data-out="{number(s.output, 4)}"'
         group = [f'<g class="ch-series" tabindex="0" data-name="{escape(s.name)}" data-slot="{s.slot}" data-y="{data}"{output}>']
-        summary = f"{s.name}: {scale.label(s.values[0])} after {unit} 1, {scale.label(s.values[-1])} after {unit} {depth}"
+        first, last = ends or (f"after {unit} 1", f"after {unit} {depth}")  # `ends` where the first point is not a layer
+        summary = f"{s.name}: {scale.label(s.values[0])} {first}, {scale.label(s.values[-1])} {last}"
         if s.output is not None:
             summary += f", {scale.label(s.output)} at the output"
         group.append(f"<title>{escape(summary)}</title>")
@@ -297,44 +303,87 @@ def matrix(title: str, names: list[str], values: np.ndarray, ramp: np.ndarray, d
     return panel.svg()
 
 
+def _aside(xs: list[float], gap: float) -> list[float]:
+    """How far each dot of a row steps off its line so that no two centers are closer than `gap`.
+
+    The dot that can stay closest to the line is placed first, which keeps the row low; then every group of dots
+    that touch is centered on the line.
+    """
+    offsets: dict[int, float] = {}
+    while len(offsets) < len(xs):
+        best: dict[int, float] = {}
+        for i in (i for i in range(len(xs)) if i not in offsets):
+            near = [j for j in offsets if abs(xs[i] - xs[j]) < gap]
+            steps = [0.0] + [offsets[j] + sign * (gap ** 2 - (xs[i] - xs[j]) ** 2) ** 0.5 for j in near for sign in (-1, 1)]
+            best[i] = min((s for s in steps if all((xs[i] - xs[j]) ** 2 + (s - offsets[j]) ** 2 >= gap ** 2 - 1e-6 for j in near)), key=abs)
+        i = min(best, key=lambda i: (abs(best[i]), xs[i]))
+        offsets[i] = best[i]
+    order = sorted(offsets, key=lambda i: xs[i])
+    start = 0
+    for end in range(1, len(order) + 1):
+        if end == len(order) or xs[order[end]] - xs[order[end - 1]] >= gap:
+            group = [offsets[i] for i in order[start:end]]
+            offsets.update({i: offsets[i] - (max(group) + min(group)) / 2 for i in order[start:end]})
+            start = end
+    return [offsets[i] for i in range(len(xs))]
+
+
 def dots(title: str, rows: list[tuple[str, list[tuple[int, float, float, float, str]]]], legend: list[tuple[str, int]],
          description: str, low: float = 0.0, high: float = 1.0, ticks: list[tuple[float, str]] | None = None,
          x_label: str = "block ÷ depth", label_width: float = 92.0, legend_columns: int = 2,
-         legend_rows: int = 0) -> str:
+         legend_rows: int = 0, overlay: bool = False, radius: float = 3.6, swarm: bool = False) -> str:
     """A row per model and, inside it, a lane per quantity along one shared axis.
 
     rows: (name, [(slot, x, range_low, range_high, tooltip), ...]). Each
     quantity is a dot at x with a thin line over its range, and keeps its lane
-    in every row, so dots that share a place stay apart.
+    in every row, so dots that share a place stay apart. With `overlay` the
+    dots of a row share one lane instead: a before and an after on one line,
+    the range of the second drawn back to the first. With `swarm` the dots of a
+    row sit on one line and step aside where they would cover each other, and a
+    row is as high as that takes.
     """
     panel = Panel(title, description)
     panel.text(14, 22, title, "ch-title")
     top = _legend(panel, legend, 41, legend_columns, legend_rows) + 12
     left, right = 14 + label_width, WIDTH - 18.0
-    lanes = max(len(markers) for _, markers in rows)
+    lanes = 1 if overlay else max(len(markers) for _, markers in rows)
     lane_gap = 5.0
-    row_height = lanes * lane_gap + 10
+    heights = [lanes * lane_gap + 10] * len(rows)
     ticks = ticks or [(0.0, "0"), (0.25, "¼"), (0.5, "½"), (0.75, "¾"), (1.0, "1")]
 
     def x_of(value: float) -> float:
         return left + (min(max(value, low), high) - low) / (high - low) * (right - left)
 
-    bottom = top + len(rows) * row_height
+    if swarm:
+        aside = []
+        for _, markers in rows:
+            gap, places = 2 * radius - 1.2, [x_of(marker[1]) for marker in markers]
+            while True:
+                steps = _aside(places, gap)
+                if max(steps) - min(steps) <= SWARM_HEIGHT:
+                    break
+                gap *= 0.94  # a crowded row: let its dots cover each other in part
+            aside.append(steps)
+        heights = [max(15.0, 2 * (max(map(abs, steps)) + radius) + 4) for steps in aside]
+    bottom = top + sum(heights)
     for value, label in ticks:
-        panel.line(x_of(value), top - 4, x_of(value), bottom, "ch-grid")
+        panel.line(x_of(value), top - 4, x_of(value), bottom, "ch-base" if swarm and value == 0 else "ch-grid")
         panel.text(x_of(value), bottom + 13, label, "ch-tick", "middle")
     for index, (name, markers) in enumerate(rows):
-        y = top + index * row_height + row_height / 2
+        y = top + sum(heights[:index]) + heights[index] / 2
         panel.text(14, y + 3.5, name, "ch-legend")
         if index:
-            panel.line(14, y - row_height / 2, right, y - row_height / 2, "ch-grid")
+            panel.line(14, y - heights[index] / 2, right, y - heights[index] / 2, "ch-grid")
         for lane, (slot, value, range_low, range_high, tip) in enumerate(markers):
-            lane_y = y + (lane - (lanes - 1) / 2) * lane_gap
+            lane_y = y + aside[index][lane] if swarm else y if overlay else y + (lane - (lanes - 1) / 2) * lane_gap
             group = [f'<g class="ch-series" tabindex="0"><title>{escape(tip)}</title>']
             if range_high > range_low:
                 group.append(f'<line class="ch-key ch-s{slot}" x1="{number(x_of(range_low), 1)}" y1="{number(lane_y, 1)}" '
                              f'x2="{number(x_of(range_high), 1)}" y2="{number(lane_y, 1)}" opacity="0.45"/>')
-            group.append(f'<circle class="ch-dot ch-f{slot}" cx="{number(x_of(value), 1)}" cy="{number(lane_y, 1)}" r="3.6"/></g>')
+            # The ring in the page's color takes one unit of the radius; in a swarm, where few dots touch, it is thinner.
+            ring = ' style="stroke-width:0.6"' if swarm else ""
+            group.append(f'<circle class="ch-dot ch-f{slot}" cx="{number(x_of(value), 1)}" cy="{number(lane_y, 1)}" '
+                         f'r="{number(radius - 0.7 if swarm else radius, 1)}"{ring}/></g>')
             panel.parts.append("".join(group))
     panel.text(left, bottom + 28, x_label, "ch-axis")
     panel.height = bottom + 38

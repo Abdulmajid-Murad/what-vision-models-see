@@ -45,7 +45,7 @@ def read(name: str) -> dict:
 
 def main() -> None:
     bench, position = read("benchmark.json"), read("position.json")
-    stats = {key: [load(clip, key) for clip in CLIPS] for key in encoders.ENCODERS}
+    stats = {key: [load(clip, key) for clip in CLIPS] for key in encoders.OWN}
     stats = {key: value for key, value in stats.items() if all(value)}
     name = {key: encoders.ENCODERS[key].name for key in stats}
 

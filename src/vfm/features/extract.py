@@ -154,7 +154,7 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="recompute existing features")
     args = parser.parse_args()
     grid_w, grid_h = (int(v) for v in args.grid.lower().split("x"))
-    for key in args.models or list(encoders.ENCODERS):
+    for key in args.models or encoders.OWN:
         if key not in encoders.ENCODERS:
             raise SystemExit(f"unknown model {key!r}; choose from {', '.join(encoders.ENCODERS)}")
         run(args.clip, key, grid_w, grid_h, args.force)

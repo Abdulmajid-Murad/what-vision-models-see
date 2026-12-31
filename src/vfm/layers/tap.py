@@ -49,6 +49,8 @@ _SPEC: dict[str, tuple[str, int | None, str | None]] = {
     "hy4-patches": ("layers", 0, "perceive.norm"),
 }
 
+_SPEC.update({key: e.blocks for key, e in encoders.ENCODERS.items() if e.blocks})  # encoders of other packages
+
 KEYS = list(_SPEC)
 
 # The twenty encoders of the post "What do vision foundation models see before the
@@ -170,6 +172,9 @@ def load(key: str, device: str = "cuda") -> Tapped:
             return tokens
         if key == "mimo-patches":
             return _mimo_raster(model, tokens, index, rows, cols)
+        custom = getattr(model, "tap_grid", None)  # a tower that keeps its tokens in another order brings its own
+        if custom is not None:
+            return custom(tokens, index, rows, cols)
         tokens = tokens[:, skip:]
         if key == "vjepa2":  # two identical frames make one tubelet
             tokens = tokens[:, : rows * cols]
